@@ -27,11 +27,15 @@ def read_local(path: Path, label: str, limit: int) -> bytes:
         reparse = getattr(expected, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
         if not stat.S_ISREG(expected.st_mode) or reparse:
             raise ValueError(f"{label}: regular or readable file required")
-        with os.fdopen(os.open(path, flags), "rb") as stream:
-            opened = os.fstat(stream.fileno())
+        fd = os.open(path, flags)
+        try:
+            opened = os.fstat(fd)
             if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(expected, opened):
                 raise ValueError(f"{label}: regular or readable file required")
-            data = stream.read(limit + 1)
+            with os.fdopen(fd, "rb", closefd=False) as stream:
+                data = stream.read(limit + 1)
+        finally:
+            os.close(fd)
     except OSError as exc:
         raise ValueError(f"{label}: regular or readable file required") from exc
     if len(data) > limit:
