@@ -111,3 +111,13 @@ class TropaHandoffTests(unittest.TestCase):
         path.unlink()
         path.mkdir()
         self.rejected(self.consume(), b"regular or readable file required")
+
+    def test_rejects_symbolic_input_even_if_target_matches_digest(self):
+        path = self.paths["adapter"]
+        target = path.with_name("original.json")
+        path.rename(target)
+        try:
+            path.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("symbolic links unavailable")
+        self.rejected(self.consume(), b"regular or readable file required")
