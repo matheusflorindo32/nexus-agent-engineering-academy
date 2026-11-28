@@ -174,6 +174,7 @@ def normalized_link_target(raw: str) -> str:
 
 
 def check_links(files: list[Path], errors: list[str]) -> None:
+    physical_root = ROOT.resolve()
     for path in files:
         text = path.read_text(encoding="utf-8")
         for raw in LINK_RE.findall(text):
@@ -184,7 +185,7 @@ def check_links(files: list[Path], errors: list[str]) -> None:
                 continue
             resolved = (path.parent / target).resolve()
             try:
-                resolved.relative_to(ROOT)
+                resolved.relative_to(physical_root)
             except ValueError:
                 errors.append(f"{path.relative_to(ROOT)}: link escapa do repositório: {raw}")
                 continue

@@ -7,6 +7,12 @@ status: stable
 
 # Changelog
 
+## Não publicado — integração operacional Tropa
+
+- Consumidor Tropa v1 com SHA-256, revisão esperada e requisitos de compatibilidade.
+- LAB-302, auditoria, testes de recuperação e matriz Linux, macOS e Windows.
+
+
 Todas as mudanças relevantes serão registradas aqui. O formato segue
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) e o versionamento seguirá
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) quando houver artefatos versionados.
