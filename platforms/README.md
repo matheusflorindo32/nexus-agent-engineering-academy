@@ -22,6 +22,7 @@ Esta matriz é um backlog verificável, não uma alegação de equivalência. `p
 | OpenClaw | projeto | `openclaw/` | research-required |
 | Hermes | projeto | `hermes/` | research-required |
 | CrewAI | framework | `crewai/` | planned |
+| Tropa Scientific Skills | handoff local | [`tropa/`](tropa/README.md) | review |
 | LangGraph | framework | `langgraph/` | foundation |
 | AutoGen | framework | `autogen/` | planned |
 | n8n | automação | `n8n/` | planned |
