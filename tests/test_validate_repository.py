@@ -107,6 +107,20 @@ class ValidatorBehaviorTests(unittest.TestCase):
         VALIDATOR.check_links([path], errors)
         self.assert_error(errors, "link interno quebrado")
 
+    def test_aliased_repository_root_reports_broken_internal_link(self) -> None:
+        source = self.write("docs/source.md", frontmatter("docs.source") + "[Missing](missing.md)\n")
+        with TemporaryDirectory() as folder:
+            alias = Path(folder) / "alias"
+            try:
+                alias.symlink_to(self.root, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("directory links unavailable")
+            errors: list[str] = []
+            with patch.object(VALIDATOR, "ROOT", alias):
+                VALIDATOR.check_links([alias / source.relative_to(self.root)], errors)
+            self.assert_error(errors, "link interno quebrado")
+            self.assertFalse(any("link escapa" in item for item in errors), errors)
+
     def test_rejects_duplicate_module_number(self) -> None:
         body = "\n".join(
             [*VALIDATOR.REQUIRED_MODULE_SECTIONS, "## Laboratório", "## Avaliação", ""]

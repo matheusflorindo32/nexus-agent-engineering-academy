@@ -4,10 +4,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 CLI = Path(__file__).resolve().parents[1] / "platforms" / "tropa" / "consume.py"
 REVISION = "a" * 40
@@ -121,3 +123,14 @@ class TropaHandoffTests(unittest.TestCase):
         except (OSError, NotImplementedError):
             self.skipTest("symbolic links unavailable")
         self.rejected(self.consume(), b"regular or readable file required")
+
+    def test_closes_descriptor_if_opened_file_differs_from_checked_file(self):
+        read_local = runpy.run_path(str(CLI))["read_local"]
+        other = self.root / "other.json"
+        other.write_bytes(b"{}")
+        fd = os.open(other, os.O_RDONLY)
+        with patch.object(os, "open", return_value=fd):
+            with self.assertRaisesRegex(ValueError, "regular or readable file required"):
+                read_local(self.paths["adapter"], "adapter", 1024)
+        with self.assertRaises(OSError):
+            os.fstat(fd)
