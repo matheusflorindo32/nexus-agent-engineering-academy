@@ -3,7 +3,7 @@ name: NEXUS Quality
 on:
   workflow_dispatch:
   push:
-    branches: [main, audit/premium-elite-v1, feat/module-10-observability-engineering, fix/curriculum-observability-contracts]
+    branches: [main, audit/premium-elite-v1, feat/module-10-observability-engineering, fix/curriculum-observability-contracts, integration/tropa-nexus-operational]
   pull_request:
 
 permissions:
@@ -16,8 +16,14 @@ concurrency:
 jobs:
   validate-python:
     name: Contracts and Python self-tests
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,7 +40,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nexus-python-validation-evidence
+          name: nexus-python-validation-evidence-${{ runner.os }}
           path: validation-evidence/python.json
           if-no-files-found: error
           retention-days: 14
